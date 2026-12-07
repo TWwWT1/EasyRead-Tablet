@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<link rel="stylesheet" href="/web/css/base.css"><link rel="stylesheet" href="tablet.css"><title>阅读工具栏</title></head><body class="reader-ui"><header class="topbar">
+<button class="btn brand-back" data-action="library" aria-label="回文献库"><i data-icon="back"></i><img class="mark" src="/web/favicon.svg" alt=""></button>
+<button class="btn icon" data-action="contents" aria-label="目录"><i data-icon="menu"></i></button>
+<div class="bar-titles"><span class="bar-title"></span><span class="bar-section"></span></div><span class="grow"></span>
+<div class="seg layouts" role="group" aria-label="阅读排版"><button data-action="layout" data-value="original">网页排版</button><button data-action="layout" data-value="flow">EasyRead 风格</button></div>
+<button class="btn compact-layout" data-action="layout" aria-label="切换阅读排版"></button>
+<button class="btn follow" data-action="follow">跟随</button>
+<div class="seg languages" role="group" aria-label="正文显示"><button data-action="language" data-value="original">原文</button><button data-action="language" data-value="translation">译文</button><button data-action="language" data-value="both">双语</button></div>
+<button class="btn" data-action="dock" aria-label="侧栏" aria-expanded="false"><i data-icon="panel"></i><span class="caption">侧栏</span></button>
+<button class="btn" data-action="search" aria-label="文内查找"><i data-icon="search"></i></button>
+<button class="btn" data-action="back" aria-label="返回跳转前的位置">↶</button>
+<button class="btn" data-action="font" aria-label="阅读字号">Aa</button><button class="btn sync" data-action="sync" aria-label="同步进度"><i data-icon="cloud"></i><span class="caption">同步进度</span></button><button class="btn more" data-action="more" aria-label="更多阅读工具">···</button></header>
+<script src="common.js"></script><script src="/web/js/common/util.js"></script><script src="reader.js"></script></body></html>

@@ -1,5 +1,11 @@
 # 数据格式
 
+## 平板文献包和阅读位置
+
+配对服务的下载包包含 `paper.json`、`layout.json`、`progress.json` 和原始 PDF 或清理后的网页正文。配套图片位于 `figures/`、`pages/`，互动页面的已存资源按内容摘要存放在 `archive/`。包内不含桌面账户配置、问答或批注文件。
+
+`progress.json` 中的 `position` 沿用桌面的 `reader.progress`（段落或原页标识、段内偏移和全文比例）。`version` 是这次读取的位置摘要。平板提交时携带原版本，重复提交相同位置安全。两端均有修改时，服务返回 HTTP 409 和当前电脑位置，待用户选择后再写入。
+
 ## paper.json
 
 ```json
@@ -23,6 +29,8 @@
 `translation.en_pages`：用“只读原文”整理过、还没翻译的页（这些页的块只有 `en`，没有 `zh`；页面直接排英文）。翻译它们时就地补 `zh`，块 id 不变，补齐的页从 `en_pages` 去掉。`done_pages` 包含这些页。
 
 `meta.pages`、`page_count`、`source_sha256`、`pdf` 由导入时写，不要手改。文献库页里改的标题、作者等存在 `item.json` 的 `meta_override`，不改 paper.json。
+
+网页文章使用 `meta.source_type = "web"`。`meta.url` 保存导入链接，可选的 `meta.live_url` 保存交互阅读加载的最终网页地址。`meta.interactive = true` 表示使用交互模式导入或在导入时检测到了网页控件。旧条目没有 `live_url` 时，桌面阅读器用 `meta.url` 打开公开 HTTPS 网页。交互阅读和快照共用正文块中的 `web_runs` 译文。可选的 `paper.web_visible[target]` 保存补译的画面文字，由原文映射到译文。桌面版的离线交互资源按文章保存在 Electron 用户目录的 `OfflineWeb`，文件清单记录原 URL、响应头和内容哈希。
 
 `references` 的 `id` 通常是论文的引用键：编号式列表是编号（`"13"`），作者-年份式是用连字符连接的姓和年份（如 `Jimenez-2024`、`Chen-Jiang-2025`、`Chen-2026a`），字母标签式是标签（`JYW+24`）。缺少引用键时按条目内容生成 ID。同一键有不同条目时，每条保留独立 ID，原键写在 `cite_key` 中，正文不跳转到有歧义的目标。`page` 是翻译时这条所在那批的第一页，条目按它排序。参考文献表仅显示编号式、字母标签式的原标签。
 

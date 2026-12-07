@@ -263,6 +263,7 @@
 
   /* 还没译的页：放原页图，边译边读 */
   const origFig = (p) => '<figure class="orig-page" id="orig-' + p.n + '"><figcaption>' + PR.t("原文第 {n} 页", { n: p.n }) + '</figcaption><img loading="lazy" style="aspect-ratio:' + (Number(p.w) > 0 ? Number(p.w) : 612) + '/' + (Number(p.h) > 0 ? Number(p.h) : 792) + '" src="' + PR.imageUrl(p.img) + '" alt="' + PR.t("原文第 {n} 页", { n: p.n }) + '"></figure>';
+  PR.originalPageHtml = origFig;
   const failedOf = () => ((S.job || {}).state === "partial" && S.job.failed) || {};
   const jobRunning = () => ["queued", "running"].includes((S.job || {}).state);
   const reading = () => !!((S.job || {}).read || ((S.paper.translation || {}).en_pages || []).length);  // 这篇是只读原文
@@ -279,7 +280,7 @@
     return '<div class="pending-pages gap"><div class="pending' + (bad.length ? " bad" : "") + '">' + head + "</div>" + pages.map(origFig).join("") + "</div>";
   }
 
-  function pendingHtml(lastPage) {
+  function pendingHtml(lastPage, includeImages = true) {
     const m = S.paper.meta || {};
     const done = new Set((S.paper.translation || {}).done_pages || []);
     const miss = (m.pages || []).filter((p) => !done.has(p.n) && p.n > lastPage);
@@ -306,7 +307,7 @@
       ? '<div class="err">' + PR.esc(job.error || job.message || "") + '</div><p class="hint">' + PR.t("整理原文需要可用模型。请检查模型设置后重试；重试使用当前翻译模型，已整理的内容会保留。") +
         '</p><button class="btn sm line" data-t="model-settings">' + PR.t("模型设置") + '</button> <button class="btn sm accent" data-t="read-rest">' + PR.t("重试整理原文") + "</button>"
       : "";
-    return '<div class="pending-pages"><div class="pending">' + head + recovery + "</div>" + miss.map(origFig).join("") + "</div>";
+    return '<div class="pending-pages"><div class="pending">' + head + recovery + "</div>" + (includeImages ? miss.map(origFig).join("") : "") + "</div>";
   }
 
   PR.renderPaper = function (opening = false) {
@@ -319,7 +320,7 @@
     const defer = opening && blocks.length >= 80 && PR.store.mode === "server" &&
       S.paper.meta?.source_type !== "web" && typeof IntersectionObserver !== "undefined";
     const sections = [];
-    for (const raw of blocks) {
+    for (const raw of PR.pdfOriginalDocument ? [] : blocks) {
       const b = raw && typeof raw === "object" ? raw : null;
       if (!b || !R[b.type]) continue;
       if (S.paper.meta?.source_type === "web" && b.en?.trim() === S.paper.meta.title_en?.trim()) continue;
@@ -342,8 +343,9 @@
     const range = (start, end) => sections.slice(start, end).map(entry => entry.section()).join("");
     const chunks = defer && PR.openPaperChunks(sections.map(entry => entry.block), range);
     if (defer) html += chunks ? chunks.html : range(0, sections.length);
-    if (missingReferences) html += sectionHtml(missingReferences, "", false);
-    PR.updatePaperHtml(PR.$("#paper"), html + pendingHtml(lastPage));
+    if (PR.pdfOriginalDocument) html += allPages.map(origFig).join("");
+    else if (missingReferences) html += sectionHtml(missingReferences, "", false);
+    PR.updatePaperHtml(PR.$("#paper"), html + pendingHtml(lastPage, !PR.pdfOriginalDocument));
     // 一段译文都没有（只读原文）：顶栏的“译文 / 对照”没意义，藏起来
     document.body.classList.toggle("en-only", (S.paper.blocks || []).length > 0 && !(S.paper.blocks || []).some((b) => b && PR.hasZh(b)));
     // 译文语言决定正文字体（base.css 按 data-target 换字体）；1.3 以前译的论文没记语言，都是中文

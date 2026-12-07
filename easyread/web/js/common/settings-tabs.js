@@ -24,6 +24,7 @@
   T.reading = {
     render(s) {
       return typeHtml(s) + '<h4 class="set-h">' + PR.t("阅读工具") + '</h4><div class="switch-list">' +
+        (s.hardware == null ? "" : '<label class="switch-row"><span>' + PR.t("硬件加速（重启 EasyRead 后生效）") + '</span><input type="checkbox" class="switch" id="hardwareAcceleration"' + (s.hardware ? " checked" : "") + '></label>') +
         PR.FEATURES.map(([id, name, , desc]) => '<label class="switch-row"><span><b>' + name + "</b><small>" + desc + '</small></span><input type="checkbox" class="switch" data-feat="' + id + '"' + (s.ui.features[id] !== false ? " checked" : "") + "></label>").join("") +
         "</div>" + '<div class="settings-sec grid2"><label class="field"><span>' + PR.t("界面主题") + '</span><select class="input" id="themeSel">' +
         PR.opt([["auto", PR.t("跟随系统")], ["light", PR.t("浅色")], ["dark", PR.t("深色")]], s.theme) + "</select></label>" +
@@ -38,6 +39,7 @@
       return true;
     },
     change(e, s) {
+      if (e.target.id === "hardwareAcceleration") s.hardware = e.target.checked;
       const t = e.target.dataset.type;
       if (t === "view") { s.type.mode = e.target.value === "both" ? "bi" : "zh"; if (e.target.value !== "both") s.type.lead = e.target.value; }  // 和阅读页顶栏一样：mode + lead
       else if (t) s.type[t] = t === "margin" ? e.target.value === "true" : ["fs", "measure", "lh"].includes(t) ? +e.target.value : e.target.value;

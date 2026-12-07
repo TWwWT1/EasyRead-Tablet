@@ -2,7 +2,7 @@
 (function (PR) {
   "use strict";
   const dock = PR.$("#readerDock"), toggle = PR.$('[data-act="dock"]');
-  const names = { pages: "PDF", gallery: PR.t("图表"), notes: PR.t("笔记"), map: PR.t("思维导图"), chat: PR.t("问 AI") };
+  const names = { pages: "PDF", gallery: PR.t("图表"), notes: PR.t("笔记"), map: PR.t("思维导图"), chat: PR.t("问 AI"), interactivePdf: PR.t("互动 PDF") };
   const isResource = key => key === "map" || key === "gallery" || key.startsWith("fig:");
   const views = new Map([["pages", PR.$("#pageview")], ["notes", PR.$("#notespanel")], ["chat", PR.$("#chatpanel")]]);
   const MIME = "application/x-easyread-panel", MEDIA = "application/x-easyread-media";
@@ -28,7 +28,8 @@
   PR.dockVisible = key => shown.has(key);
   const owner = key => groups.findIndex(g => g.tabs.includes(key));
   const allowed = key => (key !== "pages" || (PR.feature("pages") && PR.state.paper?.meta?.source_type !== "web")) &&
-    (key !== "chat" || (PR.feature("chat") && PR.chatView?.()));
+    (key !== "chat" || (PR.feature("chat") && PR.chatView?.())) &&
+    (key !== "interactivePdf" || (PR.store.mode === "server" && PR.state.paper?.meta && PR.state.paper.meta.source_type !== "web" && navigator.pdfViewerEnabled));
   function title(key) {
     const block = PR.blockById?.[key.slice(4)];
     return key.startsWith("fig:") ? (block ? PR.media.label(block) : PR.t("图表")) : names[key];
@@ -41,7 +42,10 @@
   }
   function view(key) {
     if (!views.has(key)) {
-      const node = document.createElement("section"); node.className = "dock-resource";
+      const node = key === "interactivePdf"
+        ? PR.el("iframe", { src: PR.pdfUrl(PR.blockById?.[PR.readingBlock()]?.page || 1), title: names.interactivePdf })
+        : document.createElement("section");
+      node.className = "dock-resource";
       views.set(key, node);
     }
     return views.get(key);
@@ -56,7 +60,10 @@
       if (!g.active) { g.el.querySelector(".dock-tabs").replaceChildren(); return; }
       const node = view(g.active);
       // Keep editors and PDF scrollers mounted when another tab gets focus.
-      if (node.parentNode !== g.content) g.content.append(node);
+      if (node.parentNode !== g.content) {
+        if (g.active === "interactivePdf" && node.isConnected && g.content.moveBefore) g.content.moveBefore(node, null);
+        else g.content.append(node);
+      }
       node.hidden = !next.has(g.active);
       const strip = g.el.querySelector(".dock-tabs");
       strip.replaceChildren(...g.tabs.map(key => {
@@ -127,6 +134,11 @@
       if (owner(key) >= 0) b.insertAdjacentHTML("beforeend", PR.icon("check", "sm"));
       return b;
     }));
+    if (PR.canOpenInteractiveWeb?.()) {
+      const button = PR.el("button", { type: "button", text: PR.t("互动网页") });
+      button.onclick = () => { g.menu.hidePopover(); PR.openInteractiveWeb(); };
+      g.menu.firstElementChild.append(button);
+    }
     if (g.tabs.length > 1 || !divider.hidden) {
       for (const [axis, label] of [["columns", PR.t("左右分栏")], ["rows", PR.t("上下分栏")]]) {
         const b = document.createElement("button"); b.type = "button";

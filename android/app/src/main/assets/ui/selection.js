@@ -1,0 +1,1 @@
+drawIcons();window.render=m=>{for(const b of document.querySelectorAll('[data-action=style]')){const on=b.dataset.value===m.style;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}};

@@ -1,5 +1,7 @@
 # EasyRead user guide
 
+The local test build includes an [Android tablet guide](tablet.en.md) for offline reading, pairing and shared progress.
+
 [Project home](../README.en.md) · [简体中文](guide.md)
 
 > **Choose your reading language.** Translate papers into **Simplified or Traditional Chinese, English, Japanese, Korean, Spanish, French, German or Italian** (English is for papers written in other languages, such as German or French). Choose a language when importing, or set your default in Settings → Reading → Translate papers into (initially Chinese). The interface supports **English and Chinese**, independently of the translation language. You can also choose "Read the English original" on import and use the layout, highlights, notes and Ask AI without translating.
@@ -101,6 +103,10 @@ Your browser opens `http://127.0.0.1:8765`. The server only listens on localhost
 **Search across papers.** Choose **Ask the library** and describe what you remember. Your default Ask AI model suggests search terms, then receives up to eight matching passages from the local library. Select a citation to open its source. Results show the passage count and any token usage the model reports. Scans need extracted text before they can be searched.
 
 **Web articles and deployment.** Paste a blog URL to read, annotate and export the archived page. Dynamic pages need Chrome or Edge. [Web article details](web-articles.md). Deployments can set `EASYREAD_TARGET=zh-Hant` to default to Traditional Chinese. A saved language preference takes precedence.
+
+On desktop, **Web layout** opens recognized interactive articles in place. Use the existing **Original**, **Translation** and **Bilingual** controls while operating the original charts. Click **Web layout** again to enable this for an older article. Translation and Bilingual automatically translate visible buttons, chart labels and newly opened popups. Saved translations work offline. New labels use the configured translation engine. PDFs with standard form fields open as original pages in the main reading area. For other PDFs, click the page number beside a paragraph to expand or collapse that page. Paragraphs spanning columns or pages display in their respective text regions. Standard fields retain their validation, formatting and calculation rules. Form values last until the article closes.
+
+Select text in Web layout or on an original PDF page to highlight or underline it in four colors, add a note or question, quote it in a paper note, translate it, ask AI, or copy it. Select text within one translated paragraph to see its original.
 
 1. Open Settings (top right) → Model: add the models you want and choose "Use for translation" on one card. Models for translation and Ask AI are managed on the same page.
 2. Drag a PDF into the window, or paste an arXiv ID, arXiv / OpenReview link or a direct PDF link (`Ctrl+V` on the library page works too). For long papers you can translate just the main text, or a page range such as pages 5–12. You can also pick the model and target language for this import, or choose "Read the English original" to lay out the paper without translating; use "Translate to…" any time later. Whole-paper jobs above 60 pages ask for confirmation by default; change the limit in Settings → Model.

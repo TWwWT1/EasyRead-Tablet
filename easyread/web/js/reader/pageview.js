@@ -28,6 +28,7 @@
   };
   PR.openPage = function (page, blockId) {
     pvBlock = blockId || null;
+    if (!PR.dockVisible("pages") && PR.showInlinePdfPage?.(page, blockId, true)) return;
     if (!PR.dockVisible("pages")) PR.openSide("pages");
     showPage(page, blockId);
   };
@@ -72,7 +73,7 @@
       hl.className = "pv-hl";
       node.replaceChildren(img, hl);
       PR.attachPdfText?.(node, img, i + 1);
-      node.addEventListener("click", (e) => { if (!PR.pdfTextSelectionIn?.(node)) pickPage(e, i + 1); });
+      node.addEventListener("click", (e) => { if (!e.target.closest(".pdf-controls") && !PR.pdfTextSelectionIn?.(node)) pickPage(e, i + 1); });
       node.addEventListener("mousemove", (e) => {
         const r = node.getBoundingClientRect();
         node.classList.toggle("pickable", !!blockAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, i + 1));

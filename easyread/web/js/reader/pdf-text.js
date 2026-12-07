@@ -3,9 +3,9 @@
   "use strict";
   const cache = new Map(), roots = new Set(), states = new WeakMap();
   PR.pdfTextSelectionIn = function (parent) {
-    const selection = getSelection(), layer = parent.querySelector(".pdf-text-layer");
-    return !!(layer && selection && !selection.isCollapsed && selection.rangeCount &&
-      selection.getRangeAt(0).intersectsNode(layer));
+    const selection = getSelection();
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return false;
+    return [...parent.querySelectorAll(".pdf-text-layer, .pdf-original-text")].some(layer => selection.getRangeAt(0).intersectsNode(layer));
   };
   const canvas = document.createElement("canvas"), measure = canvas.getContext("2d");
   const resize = new ResizeObserver(entries => entries.forEach(({target}) => {
@@ -50,7 +50,7 @@
         span.style.cssText = "left:" + x0 * page.w + "px;top:" + y0 * page.h + "px;font-size:" + height + "px;line-height:1;height:" + height + "px;transform:scaleX(" + (natural && width ? width / natural : 1) + ")";
         fragment.append(span);
       }
-      content.append(fragment); root.replaceChildren(content);
+      content.append(fragment); root.replaceChildren(content); PR.emit("pdf-text-ready");
       root.style.pointerEvents = chars.length ? "auto" : "none";
       if (!chars.length) root.parentElement.title = PR.t("这一页没有可选文字，可能是扫描页");
     } catch (error) {
@@ -81,9 +81,14 @@
     root.setAttribute("aria-label", PR.t("第 {page} 页文字，可选择和复制", {page:number}));
     states.set(root, {page, loading:false, visible:false});
     surface.append(root); roots.add(root); resize.observe(root); observer.observe(root);
+    PR.attachPdfOriginal?.(surface, page);
   };
-  PR.on("rendered", () => {
+  function prune() {
     for (const root of roots) if (!root.isConnected) { observer.unobserve(root); resize.unobserve(root); roots.delete(root); }
+  }
+  PR.on("pdf-page-removed", prune);
+  PR.on("rendered", () => {
+    prune();
     PR.$$("#paper .orig-page").forEach(parent => PR.attachPdfText(parent, parent.querySelector("img"), Number(parent.id.slice(5))));
   });
   document.addEventListener("copy", event => {

@@ -111,8 +111,38 @@ def claude_path(c: dict) -> str | None:
     return shutil.which(c.get("command") or "claude")
 
 
+_registered_codex = None
+
+
 def codex_path(c: dict) -> str | None:
-    return shutil.which(c.get("command") or "codex")
+    command = c.get("command") or "codex"
+    found = shutil.which(command)
+    if found or os.name != "nt":
+        return found
+    # Recover only an explicitly selected Store installation after its version changes.
+    old = Path(command)
+    if (not old.is_absolute() or len(old.parents) < 4 or old.name.lower() != 'codex.exe'
+            or old.parent.name.lower() != 'resources' or old.parents[1].name.lower() != 'app'
+            or old.parents[3].name.lower() != 'windowsapps'
+            or not re.fullmatch(r'OpenAI\.Codex_[\d.]+_\w+__2p2nqsd0c76g0', old.parents[2].name, re.I)):
+        return None
+    global _registered_codex
+    if _registered_codex and Path(_registered_codex).is_file():
+        return _registered_codex
+    powershell = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    query = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); "
+             "Get-AppxPackage -Name OpenAI.Codex | Where-Object PackageFamilyName -eq "
+             "'OpenAI.Codex_2p2nqsd0c76g0' | Select-Object -First 1 -ExpandProperty InstallLocation")
+    try:
+        result = subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-Command', query],
+                                capture_output=True, timeout=5, encoding='utf-8', creationflags=subprocess.CREATE_NO_WINDOW)
+        root = Path(result.stdout.strip())
+        if result.returncode == 0 and root.is_absolute():
+            _registered_codex = shutil.which(str(root / 'app/resources/codex.exe'))
+            return _registered_codex
+    except (OSError, UnicodeError, subprocess.TimeoutExpired):
+        pass
+    return None
 
 
 def cli_path(engine: str, c: dict) -> str | None:

@@ -35,6 +35,7 @@
   };
 
   function save() {
+    if (document.body.classList.contains("web-inline")) return;
     if (!watching || landing) return;  // 位置没对准之前不记
     const op = PR.progressOp(), was = S.reader.progress || {};
     if (op.block === was.block && Math.abs((was.ratio || 0) - op.ratio) <= 0.02 && Math.abs((was.off || 0) - op.off) <= 0.05) return;

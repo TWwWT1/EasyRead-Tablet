@@ -1,0 +1,18 @@
+<resources>
+    <style name="EasyRead" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#2d6173</item>
+        <item name="android:colorBackground">#f6f3ec</item>
+        <item name="android:windowBackground">#f6f3ec</item>
+        <item name="android:statusBarColor">#f6f3ec</item>
+        <item name="android:navigationBarColor">#f6f3ec</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:alertDialogTheme">@style/EasyReadDialog</item>
+    </style>
+    <style name="EasyReadDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#2d6173</item>
+        <item name="android:colorBackground">#fbfaf6</item>
+        <item name="android:textColorPrimary">#23211d</item>
+        <item name="android:windowBackground">@drawable/dialog</item>
+    </style>
+</resources>

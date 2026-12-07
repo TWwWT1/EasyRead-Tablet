@@ -30,3 +30,15 @@ dist/
 .env
 .env.*
 !.env.example
+
+# 本机生成的联调程序和安装包
+/android/build/
+/windows-test/
+/交付/
+
+# 平板本机签名和配对身份
+*.p12
+*.jks
+*.keystore
+/Pairing/
+/OfflineWeb/

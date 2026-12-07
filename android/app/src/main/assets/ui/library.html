@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="/web/css/base.css"><link rel="stylesheet" href="/web/css/library.css"><link rel="stylesheet" href="tablet.css">
+<title>文献库 · EasyRead</title></head><body>
+<header class="topbar"><button id="navToggle" class="btn icon" aria-label="分类" aria-expanded="false"><i data-icon="menu"></i></button>
+<span class="brand"><img class="mark" src="/web/favicon.svg" alt=""><span>Easy<b>Read</b></span></span>
+<label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="搜索标题、作者" aria-label="搜索标题、作者"></label><span class="grow"></span>
+<button class="btn accent" data-action="download" aria-label="下载文献"><i data-icon="download"></i><span>下载文献</span></button>
+<button class="btn icon" data-action="pair" aria-label="配对电脑" title="配对电脑"><i data-icon="gear"></i></button></header>
+<div class="lib">
+<nav class="side" aria-label="文献分类"></nav><button class="shade" aria-label="收起分类" hidden></button>
+<main class="main"><div class="list-head"><h1 id="title">全部</h1><span class="count"></span><span class="grow"></span>
+<label class="sort">排序<select class="input" id="sort"><option value="recent">最近阅读</option><option value="title">标题</option><option value="download">下载时间</option></select></label></div>
+<div class="list"></div></main><aside class="detail" hidden></aside></div>
+<script src="common.js"></script><script src="/web/js/common/util.js"></script><script src="library.js"></script></body></html>

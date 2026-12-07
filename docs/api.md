@@ -50,3 +50,7 @@ easyread://open?id=<论文 id>
 ## 数据格式
 
 `part/*` 返回的 JSON 结构见 [data-format.md](data-format.md)。其中字段只会增加，不会改名或改含义；改了算不兼容，按上面的规则升 API 版本。
+
+## 平板配对服务
+
+配对工具单独提供局域网 HTTPS 服务。已配对设备可用 `GET /library` 查看当前共享条目及 `revision`。下载包的 `X-EasyRead-Revision` 响应头对应该包的版本。`GET /books/{id}/annotations` 返回批注的显示字段和每条记录的版本。向同一路径 POST `changes` 数组，每项带 `id`、上次读取的 `base` 和本次修改的 `patch`。返回的 `conflicts` 列出发生并发修改的记录。重复提交已生效的修改可以安全重试。撤销或删除沿用桌面 reader.json 的批注操作；附件和未参与编辑的字段继续保留。完整的问 AI 会话仅存于发起提问的设备。

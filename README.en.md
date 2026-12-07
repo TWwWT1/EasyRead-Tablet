@@ -1,3 +1,5 @@
+**Android tablet edition 0.2.0** · [Tablet setup and usage](docs/tablet.en.md) · [Build from source](README.md)
+
 # EasyRead
 
 Read papers at your own pace. Drop in a PDF and start reading as soon as the first translated passage appears. Compare a passage with the original page, highlight it, leave a note or ask a question in the margin. You can also read the English original.
